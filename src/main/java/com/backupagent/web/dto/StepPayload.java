@@ -12,13 +12,14 @@ public class StepPayload {
     private StepType type;
     private Map<String, Object> params;
 
-        public Long getId() {
-        return id;
-    }
+    
+public Long getId() {
+    return id;
+}
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+public void setId(Long id) {
+    this.id = id;
+}
 
 public int getOrd() {
         return ord;

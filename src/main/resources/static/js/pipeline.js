@@ -128,7 +128,7 @@
           if (input.value) params[key] = input.value;
         }
       });
-      arr.push({ id: card.dataset.stepId ? parseInt(card.dataset.stepId, 10) : null, ord: ord++, type: type, params: params });
+      arr.push({ ord: ord++, type: type, params: params });
       const ordEl = card.querySelector('.step-ord');
       if (ordEl) ordEl.textContent = ord - 1;
     });
@@ -139,7 +139,6 @@
     const clone = stepTemplate.content.cloneNode(true);
     const card = clone.querySelector('.step-card');
     card.dataset.type = type;
-    delete card.dataset.stepId;
     card.querySelector('.step-title').textContent = type;
     clone.querySelectorAll('[data-type-field]').forEach(el => {
       if (el.dataset.typeField !== type) {
@@ -436,8 +435,9 @@
       arr.sort((a,b) => a.ord - b.ord).forEach(item => {
         addCard(item.type);
         const card = list.lastElementChild;
+        if (card && item.id != null) { card.dataset.stepId = String(item.id); }
+
         if (card) {
-          if (item.id != null) card.dataset.stepId = item.id;
           Object.entries(item.params || {}).forEach(([k,v]) => {
             const input = card.querySelector(`[data-param=\"${k}\"]`);
             if (input) {

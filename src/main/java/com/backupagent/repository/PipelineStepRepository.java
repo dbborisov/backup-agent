@@ -14,6 +14,7 @@ public interface PipelineStepRepository extends JpaRepository<PipelineStepEntity
     @Query("select s from PipelineStepEntity s where s.procedure.id = ?1 order by s.ord asc")
     List<PipelineStepEntity> findByProcedureIdOrderByOrd(Long procedureId);
 
+
     @Transactional(readOnly = true)
     List<PipelineStepEntity> findByProcedureOrderByOrdAsc(ProcedureEntity procedure);
 }
