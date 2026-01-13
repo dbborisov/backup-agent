@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Settings</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}" href="/css/main.css" />
+    <script th:src="@{/js/main.js}" src="/js/main.js" defer></script>
+</head>
+<body class="page">
+<header class="topbar">
+    <div class="brand">Backup Agent</div>
+    <nav class="nav">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/procedures}">Procedures</a>
+        <a th:href="@{/db-explorer}">DB Explorer</a>
+        <a th:href="@{/admin/debug}">Debug</a>
+        <a th:href="@{/settings}" class="active">Settings</a>
+    </nav>
+</header>
+<main class="content">
+    <section class="card">
+        <div class="card-header">
+            <h1>Settings</h1>
+            <p class="muted">Manage SFTP profiles, Oracle connections и docType mappings.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><h2>SFTP Profiles</h2></div>
+        <form th:action="@{/settings/sftp}" th:object="${sftpForm}" method="post" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <div class="field"><label>Name</label><input th:field="*{name}" required></div>
+            <div class="field"><label>Host</label><input th:field="*{host}" required></div>
+            <div class="field"><label>Port</label><input type="number" th:field="*{port}" min="1" max="65535"></div>
+            <div class="field"><label>User</label><input th:field="*{username}" required></div>
+            <div class="field"><label>Password</label><input type="password" th:field="*{password}"></div>
+            <div class="field"><label>Remote dir</label><input th:field="*{remoteDir}"></div>
+            <div class="actions"><button class="btn primary" type="submit">Add SFTP</button></div>
+        </form>
+        <table class="table">
+            <thead><tr><th>Name</th><th>Host</th><th>User</th><th>Remote dir</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${sftpProfiles}">
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.host + ':' + p.port}"></td>
+                <td th:text="${p.username}"></td>
+                <td th:text="${p.remoteDir}"></td>
+            </tr>
+            <tr th:if="${sftpProfiles.size() == 0}"><td colspan="4" class="muted">No SFTP profiles yet.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><h2>Oracle Profiles</h2></div>
+        <form th:action="@{/settings/oracle}" th:object="${oracleForm}" method="post" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <div class="field"><label>Name</label><input th:field="*{name}" required></div>
+            <div class="field"><label>JDBC URL</label><input th:field="*{jdbcUrl}" required></div>
+            <div class="field"><label>User</label><input th:field="*{username}" required></div>
+            <div class="field"><label>Password</label><input type="password" th:field="*{password}"></div>
+            <div class="actions"><button class="btn primary" type="submit">Add Oracle</button></div>
+        </form>
+        <table class="table">
+            <thead><tr><th>Name</th><th>URL</th><th>User</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${oracleProfiles}">
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.jdbcUrl}"></td>
+                <td th:text="${p.username}"></td>
+            </tr>
+            <tr th:if="${oracleProfiles.size() == 0}"><td colspan="3" class="muted">No Oracle profiles yet.</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><h2>docType Mappings</h2></div>
+        <form th:action="@{/settings/doctype}" th:object="${docTypeForm}" method="post" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <div class="field"><label>Extension</label><input th:field="*{extension}" placeholder="BAC" required></div>
+            <div class="field"><label>DOC_TYPE_ID</label><input type="number" th:field="*{docTypeId}" required></div>
+            <div class="actions"><button class="btn primary" type="submit">Add mapping</button></div>
+        </form>
+        <table class="table">
+            <thead><tr><th>Extension</th><th>docTypeId</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${docTypes}">
+                <td th:text="${m.extension}"></td>
+                <td th:text="${m.docTypeId}"></td>
+            </tr>
+            <tr th:if="${docTypes.size() == 0}"><td colspan="2" class="muted">No mappings yet.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<div th:replace="~{_fragments :: debugFooter}"></div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Procedure Builder</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}" href="/css/main.css" />
+    <script th:src="@{/js/main.js}" src="/js/main.js" defer></script>
+</head>
+<body class="page">
+<header class="topbar">
+    <div class="brand">Backup Agent</div>
+    <nav class="nav">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/procedures}">Procedures</a>
+        <a th:href="@{/db-explorer}">DB Explorer</a>
+        <a th:href="@{/admin/debug}">Debug</a>
+        <a th:href="@{/settings}">Settings</a>
+        <a th:href="@{/procedures/new}" class="active">Procedure Builder</a>
+    </nav>
+</header>
+<main class="content">
+    <section class="card">
+        <div class="card-header">
+            <h1 th:text="${mode == 'edit'} ? 'Edit procedure' : 'New procedure'">Procedure</h1>
+        </div>
+        <div class="error" th:if="${error}" th:text="${error}"></div>
+        <div class="muted" th:if="${message}" th:text="${message}"></div>
+        <p class="muted">Pipeline palette (v1): ARCHIVE, SFTP_UPLOAD, SFTP_DOWNLOAD, ORACLE_STORE, SFTP_MOVE, LOCAL_CLEANUP. Enter steps as one per line: <code>STEP_TYPE:{json config}</code>. JSON is optional.</p>
+        <form th:if="${mode != 'edit'}" th:action="@{/procedures}" th:object="${procedureForm}" method="post" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" th:field="*{stepsPayload}" />
+            <div class="field"><label>Name</label><input th:field="*{name}" required></div>
+            <div class="field"><label>Prefix</label><input th:field="*{prefix}" required></div>
+            <div class="field"><label>Ext</label><input th:field="*{ext}" required></div>
+            <div class="field"><label>Cron</label><input th:field="*{cronExpression}" placeholder="0 0 * * *"></div>
+            <div class="field"><label>Time zone</label><input th:field="*{timeZone}" value="Europe/Sofia"></div>
+            <div class="field"><label>Seq width</label><input type="number" th:field="*{seqWidth}" min="1" max="2"></div>
+            <div class="field"><label>Enabled</label><input type="checkbox" th:field="*{enabled}"></div>
+            <div class="field" style="grid-column:1 / -1;">
+                <label>Steps (one per line)</label>
+                <textarea th:field="*{stepsPayload}" rows="6" placeholder="Use wizard UI instead"></textarea>
+            </div>
+            <div class="actions"><button type="submit" class="btn primary">Save procedure</button></div>
+        </form>
+        <form th:if="${mode == 'edit'}" th:action="@{'/procedures/' + ${procedure.id}}" th:object="${procedureForm}" method="post" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="hidden" th:field="*{stepsPayload}" />
+            <div class="field"><label>Name</label><input th:field="*{name}" required></div>
+            <div class="field"><label>Prefix</label><input th:field="*{prefix}" required></div>
+            <div class="field"><label>Ext</label><input th:field="*{ext}" required></div>
+            <div class="field"><label>Cron</label><input th:field="*{cronExpression}" placeholder="0 0 * * *"></div>
+            <div class="field"><label>Time zone</label><input th:field="*{timeZone}" value="Europe/Sofia"></div>
+            <div class="field"><label>Seq width</label><input type="number" th:field="*{seqWidth}" min="1" max="2"></div>
+            <div class="field"><label>Enabled</label><input type="checkbox" th:field="*{enabled}"></div>
+            <div class="field" style="grid-column:1 / -1;">
+                <label>Steps (one per line)</label>
+                <textarea th:field="*{stepsPayload}" rows="6" placeholder="Use wizard UI instead"></textarea>
+            </div>
+            <div class="actions"><button type="submit" class="btn primary">Update procedure</button></div>
+        </form>
+    </section>
+</main>
+<div th:replace="~{_fragments :: debugFooter}"></div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Procedures</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}" href="/css/main.css" />
+    <script th:src="@{/js/main.js}" src="/js/main.js" defer></script>
+</head>
+<body class="page">
+<header class="topbar">
+    <div class="brand">Backup Agent</div>
+    <nav class="nav">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/procedures}" class="active">Procedures</a>
+        <a th:href="@{/db-explorer}">DB Explorer</a>
+        <a th:href="@{/admin/debug}">Debug</a>
+        <a th:href="@{/settings}">Settings</a>
+    </nav>
+</header>
+<main class="content">
+    <section class="card">
+        <div class="card-header">
+            <h1>Procedures</h1>
+            <a class="btn primary" th:href="@{/procedures/new}">+ New</a>
+        </div>
+        <table class="table">
+            <thead><tr><th>Name</th><th>Prefix/Ext</th><th>Cron</th><th>Status</th><th>Last run</th><th>Next run</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${procedureRows}">
+                <td th:text="${row.procedure.name}"></td>
+                <td th:text="${row.procedure.prefix + '.' + row.procedure.ext}"></td>
+                <td th:text="${row.procedure.cronExpression}"></td>
+                <td th:text="${row.procedure.enabled ? 'Enabled' : 'Disabled'}"></td>
+                <td>
+                    <span th:if="${row.lastRun != null}" th:text="${row.lastRun.status + ' @ ' + row.lastRun.startedAt}"></span>
+                    <span th:if="${row.lastRun == null}" class="muted">-</span>
+                </td>
+                <td>
+                    <span th:if="${row.nextRun != null and !row.nextRun.isBlank()}" th:text="${row.nextRun}"></span>
+                    <span th:if="${row.nextRun == null or row.nextRun.isBlank()}" class="muted">-</span>
+                </td>
+                <td class="actions">
+                    <a th:href="@{'/procedures/' + ${row.procedure.id}}" class="btn ghost">Edit</a>
+                    <form th:action="@{'/procedures/' + ${row.procedure.id} + '/run'}" method="post" style="display:inline">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <button class="btn" type="submit">Run now</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${procedureRows.size() == 0}"><td colspan="7" class="muted">No procedures yet.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<div th:replace="~{_fragments :: debugFooter}"></div>
+</body>
+</html>

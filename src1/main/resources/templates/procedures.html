@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Procedures</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}" href="/css/main.css" />
+    <script th:src="@{/js/main.js}" src="/js/main.js" defer></script>
+</head>
+<body class="page">
+<header class="topbar">
+    <div class="brand">Backup Agent</div>
+    <nav class="nav">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/procedures}" class="active">Procedures</a>
+        <a th:href="@{/db-explorer}">DB Explorer</a>
+        <a th:href="@{/admin/debug}">Debug</a>
+        <a th:href="@{/settings}">Settings</a>
+    </nav>
+</header>
+<main class="content">
+    <section class="card">
+        <div class="card-header">
+            <h1>Procedures</h1>
+            <a class="btn primary" th:href="@{/procedures/new}">+ New</a>
+        </div>
+        <table class="table">
+            <thead><tr><th>Name</th><th>Prefix/Ext</th><th>Cron</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${procedures}">
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.prefix + '.' + p.ext}"></td>
+                <td th:text="${p.cronExpression}"></td>
+                <td th:text="${p.enabled ? 'Enabled' : 'Disabled'}"></td>
+                <td><a th:href="@{'/procedures/' + ${p.id}}" class="btn ghost">Edit</a></td>
+            </tr>
+            <tr th:if="${procedures.size() == 0}"><td colspan="5" class="muted">No procedures yet.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<div th:replace="~{_fragments :: debugFooter}"></div>
+</body>
+</html>

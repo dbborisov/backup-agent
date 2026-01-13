@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>New Procedure</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}" href="/css/main.css" />
+    <script th:src="@{/js/main.js}" src="/js/main.js" defer></script>
+    <script th:src="@{/js/pipeline.js}" src="/js/pipeline.js" defer></script>
+</head>
+<body class="page">
+<header class="topbar">
+    <div class="brand">Backup Agent</div>
+    <nav class="nav">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/procedures}" class="active">Procedures</a>
+        <a th:href="@{/db-explorer}">DB Explorer</a>
+        <a th:href="@{/admin/debug}">Debug</a>
+        <a th:href="@{/settings}">Settings</a>
+    </nav>
+</header>
+<main class="content">
+    <section class="card">
+        <div class="card-header">
+            <h1>Create Procedure</h1>
+        </div>
+        <div class="error" th:if="${error}" th:text="${error}"></div>
+        <form id="procedure-form"
+              th:action="${mode} == 'edit' ? @{/procedures/{id}(id=${procedure.id})} : @{/procedures}"
+              th:object="${procedureForm}" method="post" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <div class="field"><label>Name</label><input th:field="*{name}" required></div>
+            <div class="field"><label>Prefix</label><input th:field="*{prefix}" required></div>
+            <div class="field"><label>Ext</label><input th:field="*{ext}" required></div>
+            <div class="field"><label>Cron</label><input th:field="*{cronExpression}" placeholder="0 0 * * *"></div>
+            <div class="field"><label>Time zone</label><input th:field="*{timeZone}" value="Europe/Sofia"></div>
+            <div class="field"><label>Seq width</label><input type="number" th:field="*{seqWidth}" min="1" max="2"></div>
+            <div class="field"><label>Enabled</label><input type="checkbox" th:field="*{enabled}"></div>
+
+            <div class="field" style="grid-column:1/-1;">
+                <label>Step palette</label>
+                <div class="palette">
+                    <button type="button" class="btn ghost" data-step-type="ARCHIVE">Archive</button>
+                    <button type="button" class="btn ghost" data-step-type="SFTP_UPLOAD">SFTP Upload</button>
+                    <button type="button" class="btn ghost" data-step-type="SFTP_DOWNLOAD">SFTP Download</button>
+                    <button type="button" class="btn ghost" data-step-type="ORACLE_STORE">Oracle Store</button>
+                    <button type="button" class="btn ghost" data-step-type="SFTP_MOVE">SFTP Move</button>
+                    <button type="button" class="btn ghost" data-step-type="LOCAL_CLEANUP">Local Cleanup</button>
+                </div>
+            </div>
+
+            <div class="field" style="grid-column:1/-1;">
+                <label>Pipeline</label>
+                <div id="pipeline-list" class="pipeline-list"></div>
+                <input type="hidden" id="stepsPayload" th:field="*{stepsPayload}" />
+            </div>
+
+            <div class="actions" style="grid-column:1/-1;">
+                <button type="submit" class="btn primary">Save procedure</button>
+                <a th:href="@{/procedures}" class="btn ghost">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<template id="step-card-template">
+    <div class="step-card" draggable="true">
+        <div class="step-card-header">
+            <span class="step-title"></span>
+            <span class="step-ord"></span>
+            <div class="step-actions">
+                <button type="button" class="btn ghost btn-up">↑</button>
+                <button type="button" class="btn ghost btn-down">↓</button>
+                <button type="button" class="btn ghost btn-remove">✕</button>
+            </div>
+        </div>
+        <div class="step-body">
+            <div data-type-field="ARCHIVE">
+                <label>Source directory</label>
+                <div class="browse-row">
+                    <input type="text" data-param="sourceDir" placeholder="/data" class="path-input" />
+                    <button type="button" class="btn ghost btn-browse" data-browse-for="sourceDir">Browse</button>
+                </div>
+                <label>Strategy</label>
+                <select data-param="strategy">
+                    <option value="TAR_GZ">TAR_GZ</option>
+                    <option value="TAR_ONLY">TAR_ONLY</option>
+                    <option value="GZIP_EACH_FILE">GZIP_EACH_FILE</option>
+                    <option value="GZIP_EACH_FILE_THEN_TAR">GZIP_EACH_FILE_THEN_TAR</option>
+                </select>
+                <label>Output dir</label>
+                <div class="browse-row">
+                    <input type="text" data-param="outputDir" placeholder="(default)" class="path-input" />
+                    <button type="button" class="btn ghost btn-browse" data-browse-for="outputDir">Browse</button>
+                </div>
+            </div>
+            <div data-type-field="SFTP_UPLOAD">
+                <label>Profile</label>
+                <select data-param="profile" class="profile-select profile-sftp">
+                    <option value="">-- select --</option>
+                    <option th:each="s : ${sftpProfiles}" th:value="${s.name}" th:text="${s.name}"></option>
+                </select>
+                <label>Remote dir</label>
+                <input type="text" data-param="remoteDir" />
+                <label>Overwrite</label>
+                <input type="checkbox" data-param="overwrite" />
+            </div>
+            <div data-type-field="SFTP_DOWNLOAD">
+                <label>Profile</label>
+                <select data-param="profile" class="profile-select profile-sftp">
+                    <option value="">-- select --</option>
+                    <option th:each="s : ${sftpProfiles}" th:value="${s.name}" th:text="${s.name}"></option>
+                </select>
+                <label>Selector</label>
+                <select data-param="selector">
+                    <option value="SAME_AS_UPLOADED">SAME_AS_UPLOADED</option>
+                    <option value="EXACT_NAME">EXACT_NAME</option>
+                    <option value="LATEST_MATCHING">LATEST_MATCHING</option>
+                    <option value="MANUAL_PICK">MANUAL_PICK</option>
+                </select>
+                <label>Pattern/Name</label>
+                <input type="text" data-param="pattern" />
+                <label>Local dir</label>
+                <div class="browse-row">
+                    <input type="text" data-param="localDir" class="path-input" />
+                    <button type="button" class="btn ghost btn-browse" data-browse-for="localDir">Browse</button>
+                </div>
+            </div>
+            <div data-type-field="ORACLE_STORE">
+                <label>Profile</label>
+                <select data-param="profile" class="profile-select profile-oracle">
+                    <option value="">-- select --</option>
+                    <option th:each="o : ${oracleProfiles}" th:value="${o.name}" th:text="${o.name}"></option>
+                </select>
+                <label>Storage</label>
+                <select data-param="storage">
+                    <option value="AUTO">AUTO</option>
+                    <option value="BLOB">BLOB</option>
+                    <option value="CLOB">CLOB</option>
+                </select>
+                <label>Schema (optional)</label>
+                <input type="text" data-param="schema" placeholder="(leave blank)" />
+                <label>Table</label>
+                <div class="browse-row">
+                    <select data-param="table" class="oracle-table-select">
+                        <option value="">-- select --</option>
+                    </select>
+                    <button type="button" class="btn ghost btn-oracle-refresh">Refresh</button>
+                </div>
+                <div class="oracle-mapping-tools">
+                    <button type="button" class="btn ghost btn-oracle-columns">Load columns</button>
+                    <button type="button" class="btn ghost btn-oracle-autofill">Autofill mapping</button>
+                </div>
+                <div class="oracle-mapping" data-oracle-mapping></div>
+                <input type="hidden" data-param="mappingJson" />
+            </div>
+            <div data-type-field="SFTP_MOVE">
+                <label>Profile</label>
+                <select data-param="profile" class="profile-select profile-sftp">
+                    <option value="">-- select --</option>
+                    <option th:each="s : ${sftpProfiles}" th:value="${s.name}" th:text="${s.name}"></option>
+                </select>
+                <label>Target dir</label>
+                <input type="text" data-param="targetDir" />
+                <label>Suffix</label>
+                <input type="text" data-param="suffix" />
+            </div>
+            <div data-type-field="LOCAL_CLEANUP">
+                <label>Path</label>
+                <div class="browse-row">
+                    <input type="text" data-param="path" class="path-input" />
+                    <button type="button" class="btn ghost btn-browse" data-browse-for="path">Browse</button>
+                </div>
+                <label>Retain days</label>
+                <input type="number" data-param="retainDays" />
+                <label>Retain count</label>
+                <input type="number" data-param="retainCount" />
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- File-system browser modal (server-side paths) -->
+<div id="fsModal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title">Select directory</div>
+                <div id="fsPath" class="muted"></div>
+            </div>
+            <button type="button" class="btn ghost" id="fsClose">Close</button>
+        </div>
+        <div class="modal-body">
+            <div class="fs-toolbar">
+                <button type="button" class="btn ghost" id="fsUp">Up</button>
+                <button type="button" class="btn ghost" id="fsRoots">Roots</button>
+                <button type="button" class="btn ghost" id="fsSelect">Select this</button>
+            </div>
+            <ul id="fsList" class="list"></ul>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{_fragments :: debugFooter}"></div>
+</body>
+</html>

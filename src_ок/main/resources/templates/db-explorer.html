@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>DB Explorer</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}" href="/css/main.css" />
+    <script th:src="@{/js/main.js}" src="/js/main.js" defer></script>
+</head>
+<body class="page">
+<header class="topbar">
+    <div class="brand">Backup Agent</div>
+    <nav class="nav">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/procedures}">Procedures</a>
+        <a th:href="@{/db-explorer}" class="active">DB Explorer</a>
+        <a th:href="@{/admin/debug}">Debug</a>
+        <a th:href="@{/settings}">Settings</a>
+    </nav>
+</header>
+<main class="content">
+    <section class="card">
+        <div class="card-header">
+            <h1>DB Explorer</h1>
+            <p class="muted">Read-only by default. Toggle "Allow write" to run DDL/DML.</p>
+            <div class="muted" th:if="${debugUrl}">DS: <span th:text="${debugUrl}"></span> | User: <span th:text="${debugUser}"></span> | Schema: <span th:text="${debugSchema}"></span></div>
+        </div>
+        <form th:action="@{/db-explorer/run}" th:object="${form}" method="post" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <div class="field">
+                <label>Data source</label>
+                <select th:field="*{ds}">
+                    <option value="h2">Local H2</option>
+                    <option th:each="p : ${oracleProfiles}" th:value="${'oracle-' + p.id}" th:text="${'Oracle: ' + p.name}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Schema</label>
+                <select th:field="*{schema}">
+                    <option value="PUBLIC">PUBLIC</option>
+                    <option th:each="s : ${schemas}" th:value="${s}" th:text="${s}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Table</label>
+                <select th:field="*{table}">
+                    <option value="">(none)</option>
+                    <option th:each="t : ${tables}" th:value="${t}" th:text="${t}"></option>
+                </select>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+                <label>SQL</label>
+                <textarea th:field="*{sql}" rows="6" style="width:100%;" spellcheck="false"></textarea>
+                <label class="muted"><input type="checkbox" th:field="*{allowWrite}"/> Allow write (DDL/DML)</label>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn primary">Run</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Metadata</h2>
+        </div>
+        <div class="grid">
+            <div>
+                <div class="muted">Tables</div>
+                <ul class="list">
+                    <li th:each="t : ${tables}" th:classappend="${t == form.table} ? 'active' : ''">
+                        <a th:href="@{/db-explorer(ds=${ds},schema=${form.schema},table=${t})}" th:text="${t}"></a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <div class="muted">Columns</div>
+                <ul class="list">
+                    <li th:each="c : ${columns}" th:text="${c.name + ' (' + c.type + ')'}"></li>
+                </ul>
+            </div>
+            <div>
+                <div class="muted">Row count</div>
+                <div th:text="${rowCount}" class="highlight"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Result</h2>
+        </div>
+        <div th:if="${result == null}">No query executed yet.</div>
+        <div th:if="${result != null}">
+            <div th:if="${!result.success}" class="error" th:text="${result.message}"></div>
+            <div th:if="${result.success}">
+                <div class="muted" th:text="${result.message}"></div>
+                <table class="table" th:if="${result.columns.size() > 0}">
+                    <thead><tr><th th:each="c : ${result.columns}" th:text="${c}"></th></tr></thead>
+                    <tbody>
+                    <tr th:each="row : ${result.rows}">
+                        <td th:each="cell : ${row}" th:text="${cell}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+<div th:replace="~{_fragments :: debugFooter}"></div>
+</body>
+</html>
